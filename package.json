@@ -85,7 +85,7 @@
     "@emnapi/core": "2.0.0-beta.3",
     "@emnapi/runtime": "2.0.0-beta.3",
     "@monyone/aho-corasick": "1.5.11",
-    "@napi-rs/cli": "3.10.12",
+    "@napi-rs/cli": "3.11.1",
     "@napi-rs/wasm-runtime": "1.2.7",
     "@stll/oxlint-config": "4.2.0",
     "@stll/oxlint-plugin": "0.7.2",
@@ -104,7 +104,7 @@
     "semver": "7.8.6",
     "tsdown": "0.23.7",
     "tsrs": "0.23.0-ts7.1.0-beta",
-    "vite": "8.3.7"
+    "vite": "8.4.0"
   },
   "napi": {
     "binaryName": "aho-corasick",
