@@ -203,6 +203,6 @@ test("CI and CLA handle merge groups with the immutable merged base and verifier
     contents: "read",
     checks: "write",
     issues: "write",
-    "pull-requests": "read",
+    "pull-requests": "write",
   });
 });
