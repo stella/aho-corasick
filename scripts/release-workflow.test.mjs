@@ -81,7 +81,7 @@ describe("Rust release recovery", () => {
     const publish = readJob("core");
     const recovery = readJob("core-recovery");
 
-    expect(verify).toContain("node scripts/version-sync.mjs check");
+    expect(verify).toContain("bun scripts/version-sync.mjs check");
     expect(verify).toContain(
       "cargo package --locked --manifest-path crates/core/Cargo.toml",
     );
