@@ -1,4 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
+import { resolveConfig } from "vite";
 
 import stllAhoCorasickWasmVite, {
   buildAhoCorasickWasmViteConfig,
@@ -31,22 +32,23 @@ describe("stllAhoCorasickWasmVite", () => {
     expect(config.ssr?.external).toBe(true);
   });
 
-  test("plugin returns merged vite config", () => {
+  test("Vite merges the plugin configuration", async () => {
     const plugin = stllAhoCorasickWasmVite();
 
     expect(plugin.name).toBe("stll-aho-corasick-wasm");
-    expect(
-      plugin.config?.({
+    const resolved = await resolveConfig(
+      {
+        configFile: false,
+        envFile: false,
+        plugins: [plugin],
         optimizeDeps: { exclude: ["existing-package"] },
-      }),
-    ).toEqual({
-      optimizeDeps: {
-        exclude: [...WASM_VITE_PACKAGES],
       },
-      ssr: {
-        external: [...WASM_VITE_PACKAGES],
-      },
-    });
+      "build",
+    );
+    expect(resolved.optimizeDeps.exclude).toEqual(
+      expect.arrayContaining(["existing-package", ...WASM_VITE_PACKAGES]),
+    );
+    expect(resolved.ssr.external).toEqual([...WASM_VITE_PACKAGES]);
   });
 });
 
