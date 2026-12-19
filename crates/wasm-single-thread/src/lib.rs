@@ -36,6 +36,7 @@ enum Operation {
   StreamFlush,
   StreamReset,
   Free,
+  WhichMatch,
 }
 
 impl TryFrom<u32> for Operation {
@@ -58,6 +59,7 @@ impl TryFrom<u32> for Operation {
       14 => Ok(Self::StreamFlush),
       15 => Ok(Self::StreamReset),
       16 => Ok(Self::Free),
+      17 => Ok(Self::WhichMatch),
       _ => Err("unknown operation".to_owned()),
     }
   }
@@ -138,6 +140,7 @@ impl<'a> Request<'a> {
     let valid_strings = match self.operation {
       Operation::New | Operation::Prepare | Operation::StreamNew => true,
       Operation::IsMatch
+      | Operation::WhichMatch
       | Operation::FindIter
       | Operation::FindOverlappingIter => self.strings.len() == 1,
       Operation::ReplaceAll => !self.strings.is_empty(),
@@ -160,6 +163,7 @@ impl<'a> Request<'a> {
       | Operation::Prepare
       | Operation::StreamNew
       | Operation::IsMatch
+      | Operation::WhichMatch
       | Operation::FindIter
       | Operation::FindOverlappingIter
       | Operation::ReplaceAll
@@ -275,6 +279,11 @@ impl State {
         .matcher(request.id)?
         .is_match(request.text()?)
         .map(|value| u32::from(value).to_le_bytes().to_vec())
+        .map_err(|error| error.to_string()),
+      Operation::WhichMatch => self
+        .matcher(request.id)?
+        .which_match(request.text()?)
+        .map(packed_bytes)
         .map_err(|error| error.to_string()),
       Operation::FindIter => self
         .matcher(request.id)?

@@ -1,6 +1,9 @@
 #![allow(clippy::redundant_pub_crate)]
 
-use std::{collections::HashMap, sync::OnceLock};
+use std::{
+  collections::{HashMap, HashSet},
+  sync::OnceLock,
+};
 
 use daachorse::{
   DoubleArrayAhoCorasick as RawAhoCorasick, DoubleArrayAhoCorasickBuilder,
@@ -479,7 +482,7 @@ impl CaseFoldingAC {
   pub(crate) fn any_overlapping_span(
     &self,
     prep: &PreparedSearch<'_>,
-    accepts: impl Fn(usize, usize) -> bool,
+    mut accepts: impl FnMut(u32, usize, usize) -> bool,
   ) -> Result<bool, Error> {
     let Some(automaton) = self.overlapping_ac()? else {
       return Ok(false);
@@ -488,8 +491,40 @@ impl CaseFoldingAC {
     Ok(automaton.find_overlapping_iter(text.as_bytes()).any(|m| {
       text.is_char_boundary(m.start())
         && text.is_char_boundary(m.end())
-        && accepts(prep.orig_pos(m.start()), prep.orig_pos(m.end()))
+        && accepts(m.value(), prep.orig_pos(m.start()), prep.orig_pos(m.end()))
     }))
+  }
+
+  pub(crate) fn matching_indices(
+    &self,
+    prep: &PreparedSearch<'_>,
+    count: usize,
+    accepts: impl Fn(usize, usize) -> bool,
+  ) -> Result<Vec<u32>, Error> {
+    // Keep small sets in one word. Sparse higher indices require storage
+    // proportional to hits, never to a count from a prepared header.
+    let mut low = 0u64;
+    let mut high = HashSet::new();
+    let mut indices = Vec::new();
+    // Only the first accepted occurrence contributes a pattern and all
+    // of its folded duplicates. Never expand repeats for later occurrences.
+    self.any_overlapping_span(prep, |pattern, start, end| {
+      if !accepts(start, end) {
+        return false;
+      }
+      if let Some(bit) = 1u64.checked_shl(pattern) {
+        if low & bit != 0 {
+          return false;
+        }
+        low |= bit;
+      } else if !high.insert(pattern) {
+        return false;
+      }
+      indices.push(pattern);
+      indices.extend(self.duplicates.repeats_of(pattern));
+      indices.len() == count
+    })?;
+    Ok(indices)
   }
 
   pub(crate) fn overlapping_find_iter(

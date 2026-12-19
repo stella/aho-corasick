@@ -680,8 +680,19 @@ impl AhoCorasick {
     if !self.whole_words {
       return Ok(self.search.is_match_str(&prep));
     }
-    self.search.any_overlapping_span(&prep, |start, end| {
+    self.search.any_overlapping_span(&prep, |_, start, end| {
       is_whole_word(haystack, start, end, self.boundary_mode)
+    })
+  }
+
+  /// Unique pattern indices in first overlapping occurrence order.
+  pub fn which_match(&self, haystack: &str) -> Result<Vec<u32>> {
+    let prep = self.search.prepare(haystack);
+    let count = usize_from_u32(self.pattern_count)
+      .ok_or(Error::PatternCountDoesNotFit)?;
+    self.search.matching_indices(&prep, count, |start, end| {
+      !self.whole_words
+        || is_whole_word(haystack, start, end, self.boundary_mode)
     })
   }
 
@@ -1208,6 +1219,52 @@ mod tests {
       .empty_pattern_index(),
       None
     );
+  }
+
+  #[test]
+  fn membership_agrees_with_first_overlapping_occurrences() {
+    let mut patterns = strings(&["a", "ab", "i", "İ", "a", "é"]);
+    patterns.extend((6..64).map(|i| format!("id{i}")));
+    patterns.extend(strings(&["abé", "ABÉ", "a", "😀"]));
+    for match_kind in [MatchKind::LeftmostFirst, MatchKind::LeftmostLongest] {
+      for whole_words in [false, true] {
+        for unicode_boundaries in [false, true] {
+          let options = Options {
+            match_kind,
+            case_insensitive: true,
+            whole_words,
+            unicode_boundaries,
+            ..Options::default()
+          };
+          let direct = AhoCorasick::new(patterns.clone(), options).unwrap();
+          let prepared =
+            AhoCorasick::from_prepared(&direct.to_prepared().unwrap()).unwrap();
+          for matcher in [&direct, &prepared] {
+            for text in [
+              "",
+              "ab a İ",
+              "abab a",
+              "😀É abé abé abé İ",
+              "xabéx abé id63 😀",
+            ] {
+              let mut expected = Vec::new();
+              for (index, _) in pattern_starts(
+                &matcher.find_overlapping_iter_packed(text).unwrap(),
+              ) {
+                if !expected.contains(&index) {
+                  expected.push(index);
+                }
+              }
+              assert_eq!(
+                matcher.which_match(text).unwrap(),
+                expected,
+                "{text:?} {options:?}"
+              );
+            }
+          }
+        }
+      }
+    }
   }
 
   #[test]

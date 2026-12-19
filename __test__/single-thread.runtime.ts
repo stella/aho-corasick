@@ -48,6 +48,9 @@ test("both initializers honor Buffer and Uint8Array subarray bounds", async () =
     expect(WebAssembly.validate(view)).toBe(true);
     initSync(view);
     expect(new AhoCorasick(["valid"]).isMatch("valid")).toBe(true);
+    expect(new AhoCorasick(["aa", "a", "a"]).whichMatch("aaa")).toEqual([
+      1, 2, 0,
+    ]);
     await init(view);
     expect(new AhoCorasick(["😀"]).findIter("a😀")).toEqual([
       { pattern: 0, start: 1, end: 3, text: "😀" },

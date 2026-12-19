@@ -266,16 +266,17 @@ harness on this machine:
 
 ### `AhoCorasick`
 
-| Method                                | Returns       | Description                                         |
-| ------------------------------------- | ------------- | --------------------------------------------------- |
-| `new AhoCorasick(patterns, options?)` | instance      | Build automaton                                     |
-| `.findIter(haystack)`                 | `Match[]`     | Non-overlapping matches                             |
-| `.findOverlappingIter(haystack)`      | `Match[]`     | All overlapping matches                             |
-| `.isMatch(haystack)`                  | `boolean`     | Any pattern matches?                                |
-| `.replaceAll(haystack, replacements)` | `string`      | Replace matched patterns                            |
-| `.findIterBuf(haystack)`              | `ByteMatch[]` | Matches in a `Buffer` / `Uint8Array` (byte offsets) |
-| `.isMatchBuf(haystack)`               | `boolean`     | Any pattern matches in a `Buffer` / `Uint8Array`?   |
-| `.patternCount`                       | `number`      | Number of patterns                                  |
+| Method                                | Returns       | Description                                          |
+| ------------------------------------- | ------------- | ---------------------------------------------------- |
+| `new AhoCorasick(patterns, options?)` | instance      | Build automaton                                      |
+| `.findIter(haystack)`                 | `Match[]`     | Non-overlapping matches                              |
+| `.findOverlappingIter(haystack)`      | `Match[]`     | All overlapping matches                              |
+| `.whichMatch(haystack)`               | `number[]`    | Unique indices in first overlapping occurrence order |
+| `.isMatch(haystack)`                  | `boolean`     | Any pattern matches?                                 |
+| `.replaceAll(haystack, replacements)` | `string`      | Replace matched patterns                             |
+| `.findIterBuf(haystack)`              | `ByteMatch[]` | Matches in a `Buffer` / `Uint8Array` (byte offsets)  |
+| `.isMatchBuf(haystack)`               | `boolean`     | Any pattern matches in a `Buffer` / `Uint8Array`?    |
+| `.patternCount`                       | `number`      | Number of patterns                                   |
 
 ### `StreamMatcher`
 

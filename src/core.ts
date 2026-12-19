@@ -25,6 +25,7 @@ export type NativeBinding = {
 type NativeAhoCorasickInstance = {
   patternCount: number;
   isMatch(haystack: string): boolean;
+  whichMatch(haystack: string): Uint32Array;
   _findIterPacked(haystack: string): Uint32Array;
   _findOverlappingIterPacked(haystack: string): Uint32Array;
   replaceAll(haystack: string, replacements: string[]): string;
@@ -374,6 +375,11 @@ export class AhoCorasick {
   /** Returns `true` if any pattern matches. */
   isMatch(haystack: string): boolean {
     return this._inner.isMatch(wellFormed(haystack));
+  }
+
+  /** Unique pattern indices in first overlapping occurrence order. */
+  whichMatch(haystack: string): number[] {
+    return Array.from(this._inner.whichMatch(wellFormed(haystack)));
   }
 
   /** Find all non-overlapping matches. */
