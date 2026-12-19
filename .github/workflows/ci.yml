@@ -66,6 +66,7 @@ jobs:
               - 'deny.toml'
               - 'hawk.toml'
               - 'rustfmt.toml'
+              - 'stll-rust-policy.json'
             build:
               - 'VERSION'
               - 'src/**'
@@ -186,13 +187,15 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun fmt --check
       - run: bun run check:toolchain
+      - name: Check generated Rust policy
+        uses: stella/tooling/.github/actions/check-rust-policy@a0b23324941650f523dcba72738493975dd6062a
       - run: bun run test:tooling
       - run: bun test scripts/shared-policy.test.ts scripts/ci-result.test.ts scripts/release-workflow.test.mjs
 
   napi-ci:
     if: ${{ always() && !cancelled() && needs.check-changes.result == 'success' && (github.event_name != 'pull_request' || needs.trust-check.outputs.trusted == 'true') }}
     needs: [check-changes, trust-check]
-    uses: stella/.github/.github/workflows/rust-napi-ci.yml@7d719a3632282d73b7b66d7e684abd3328879f87
+    uses: stella/.github/.github/workflows/rust-napi-ci.yml@42219c64320be8892db2d5d9a2426eb720ed855c
     with:
       # Pull requests run one Ubuntu job; the merge queue runs every platform.
       scope: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}

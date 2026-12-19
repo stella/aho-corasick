@@ -75,3 +75,18 @@ bun run bench:all
 Open a [GitHub issue](https://github.com/stella/aho-corasick/issues).
 For security vulnerabilities, see
 [SECURITY.md](./SECURITY.md).
+
+## Rust policy
+
+Edit workspace members, dependencies and package metadata in Cargo manifests.
+Put policy exceptions and their reasons in `stll-rust-policy.json`. Generation
+replaces TOML comments, so record design notes here. Use a sibling checkout of
+`stella/tooling` at the commit pinned by `check-rust-policy` in the CI workflow.
+
+```sh
+(cd ../tooling && bun install --frozen-lockfile)
+bun ../tooling/packages/oxlint-config/src/rust-policy-cli.ts
+bun ../tooling/packages/oxlint-config/src/rust-policy-cli.ts --check
+```
+
+Commit the generated files together. CI checks for drift without rewriting them.
