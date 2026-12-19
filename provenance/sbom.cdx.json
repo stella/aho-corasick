@@ -1167,7 +1167,7 @@
       "version": "2.7.0"
     },
     {
-      "bom-ref": "pkg:cargo/napi-derive-backend@8.0.0",
+      "bom-ref": "pkg:cargo/napi-derive-backend@9.0.0",
       "evidence": {
         "identity": [
           {
@@ -1188,7 +1188,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "32477ed34450779386e6aaa3b33bcf3916035b7de0fee68b73716f65a3894003"
+          "content": "d5cb00f40ad6d2064ce1c7ea998b17ca082012f2cd7b651f5f187da709516bfb"
         }
       ],
       "licenses": [
@@ -1205,12 +1205,12 @@
           "value": "Cargo.lock"
         }
       ],
-      "purl": "pkg:cargo/napi-derive-backend@8.0.0",
+      "purl": "pkg:cargo/napi-derive-backend@9.0.0",
       "type": "library",
-      "version": "8.0.0"
+      "version": "9.0.0"
     },
     {
-      "bom-ref": "pkg:cargo/napi-derive@3.7.2",
+      "bom-ref": "pkg:cargo/napi-derive@3.8.0",
       "evidence": {
         "identity": [
           {
@@ -1231,7 +1231,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "d3f284288c8a2a4a66519e24dcc0cbfa1b7e0abc37bdd073185c68276f08f3d3"
+          "content": "60484ef47346bd235846174aadcafbad82c419d269c77ad61e942bd2eb743897"
         }
       ],
       "licenses": [
@@ -1248,9 +1248,9 @@
           "value": "Cargo.lock"
         }
       ],
-      "purl": "pkg:cargo/napi-derive@3.7.2",
+      "purl": "pkg:cargo/napi-derive@3.8.0",
       "type": "library",
-      "version": "3.7.2"
+      "version": "3.8.0"
     },
     {
       "bom-ref": "pkg:cargo/napi-sys@3.4.1",
@@ -1296,7 +1296,7 @@
       "version": "3.4.1"
     },
     {
-      "bom-ref": "pkg:cargo/napi@3.16.3",
+      "bom-ref": "pkg:cargo/napi@3.17.0",
       "evidence": {
         "identity": [
           {
@@ -1317,7 +1317,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "3638796ff28754eaeca96cda32e0c4e2e30b83d0e53f32a4537d6a8bcf15f532"
+          "content": "6590f9ebfdb0a83d95f51418a2553ddc15351f56777059f63ef4f77f7453aa07"
         }
       ],
       "licenses": [
@@ -1334,9 +1334,9 @@
           "value": "Cargo.lock"
         }
       ],
-      "purl": "pkg:cargo/napi@3.16.3",
+      "purl": "pkg:cargo/napi@3.17.0",
       "type": "library",
-      "version": "3.16.3"
+      "version": "3.17.0"
     },
     {
       "bom-ref": "pkg:cargo/nohash-hasher@0.2.0",
@@ -2832,7 +2832,7 @@
         "pkg:cargo/serde@1.0.228",
         "pkg:cargo/serde_json@1.0.157"
       ],
-      "ref": "pkg:cargo/napi@3.16.3"
+      "ref": "pkg:cargo/napi@3.17.0"
     },
     {
       "dependsOn": [],
@@ -2841,13 +2841,13 @@
     {
       "dependsOn": [
         "pkg:cargo/convert_case@0.12.0",
-        "pkg:cargo/napi-derive-backend@8.0.0",
+        "pkg:cargo/napi-derive-backend@9.0.0",
         "pkg:cargo/proc-macro2@1.0.107",
         "pkg:cargo/quote@1.0.47",
         "pkg:cargo/syn@3.0.10",
         "pkg:cargo/unicode-ident@1.0.27"
       ],
-      "ref": "pkg:cargo/napi-derive@3.7.2"
+      "ref": "pkg:cargo/napi-derive@3.8.0"
     },
     {
       "dependsOn": [
@@ -2857,7 +2857,7 @@
         "pkg:cargo/semver@1.0.28",
         "pkg:cargo/syn@3.0.10"
       ],
-      "ref": "pkg:cargo/napi-derive-backend@8.0.0"
+      "ref": "pkg:cargo/napi-derive-backend@9.0.0"
     },
     {
       "dependsOn": [
@@ -2937,8 +2937,8 @@
     {
       "dependsOn": [
         "pkg:cargo/napi-build@2.7.0",
-        "pkg:cargo/napi-derive@3.7.2",
-        "pkg:cargo/napi@3.16.3",
+        "pkg:cargo/napi-derive@3.8.0",
+        "pkg:cargo/napi@3.17.0",
         "pkg:cargo/stella-aho-corasick-core@2.0.3"
       ],
       "ref": "pkg:cargo/stella-aho-corasick@2.0.3"
