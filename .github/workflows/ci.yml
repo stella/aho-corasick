@@ -1,7 +1,7 @@
 name: CI
 
 env:
-  HAWK_RUST_TOOLCHAIN: "1.100.0"
+  HAWK_RUST_TOOLCHAIN: "1.100.1"
   HAWK_VERSION: "0.1.18"
 
 on:
@@ -139,7 +139,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: stella/.github/.github/actions/changeset-policy@7d719a3632282d73b7b66d7e684abd3328879f87
+      - uses: stella/.github/.github/actions/changeset-policy@42219c64320be8892db2d5d9a2426eb720ed855c
         with:
           release-paths: |
             src/**
@@ -233,7 +233,7 @@ jobs:
           node-version-file: .node-version
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
-          toolchain: "1.100.0"
+          toolchain: "1.100.1"
           targets: wasm32-unknown-unknown, wasm32-wasip1-threads
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
@@ -267,7 +267,7 @@ jobs:
           bun-version-file: package.json
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
-          toolchain: "1.100.0"
+          toolchain: "1.100.1"
       - name: Install pinned Hawk
         shell: bash
         run: |
@@ -275,8 +275,8 @@ jobs:
           expected_hawk_script="cargo +${HAWK_RUST_TOOLCHAIN} hawk check --target-dir target/hawk -D warnings -A hawk::dead_public -A hawk::unnecessary_public"
           jq -e --arg expected "$expected_hawk_script" \
             '.scripts["rust:hawk"] == $expected' package.json >/dev/null
-          rustup component add rustc-dev --toolchain 1.100.0
-          RUSTC_BOOTSTRAP=1 cargo +1.100.0 install cargo-hawk \
+          rustup component add rustc-dev --toolchain 1.100.1
+          RUSTC_BOOTSTRAP=1 cargo +1.100.1 install cargo-hawk \
             --version "${HAWK_VERSION}" --locked --root "$RUNNER_TEMP/hawk"
           echo "$RUNNER_TEMP/hawk/bin" >> "$GITHUB_PATH"
       - name: Check internal Rust visibility
