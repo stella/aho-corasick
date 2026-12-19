@@ -15,6 +15,7 @@ export declare class AhoCorasick {
   get patternCount(): number;
   toPrepared(): Buffer;
   isMatch(haystack: string): boolean;
+  whichMatch(haystack: string): Uint32Array;
   _findIterPacked(haystack: string): Uint32Array;
   _findOverlappingIterPacked(haystack: string): Uint32Array;
   replaceAll(haystack: string, replacements: Array<string>): string;

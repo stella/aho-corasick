@@ -17,6 +17,7 @@ const OP = {
   streamFlush: 14,
   streamReset: 15,
   free: 16,
+  whichMatch: 17,
 } as const;
 
 const number = (value: unknown): number => {
@@ -227,6 +228,9 @@ export const createSingleThreadBinding = (
           }),
         ) !== 0
       );
+    }
+    whichMatch(haystack: string) {
+      return packed(call(OP.whichMatch, { id: this.id, strings: [haystack] }));
     }
     _findIterPacked(haystack: string) {
       return packed(

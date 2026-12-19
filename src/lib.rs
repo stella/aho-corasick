@@ -161,6 +161,15 @@ impl AhoCorasick {
       .map_err(|error| core_to_napi_error(&error))
   }
 
+  #[napi]
+  pub fn which_match(&self, haystack: String) -> Result<Uint32Array> {
+    self
+      .inner
+      .which_match(&haystack)
+      .map(Uint32Array::new)
+      .map_err(|error| core_to_napi_error(&error))
+  }
+
   #[napi(js_name = "_findIterPacked")]
   pub fn find_iter_packed(&self, haystack: String) -> Result<Uint32Array> {
     self

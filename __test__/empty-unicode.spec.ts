@@ -96,6 +96,11 @@ test("nonempty patterns match a Unicode scalar reference", () => {
           expect(sort(matcher.findOverlappingIter(text))).toEqual(
             sort(expected.all),
           );
+          expect(matcher.whichMatch(text)).toEqual([
+            ...new Set(
+              matcher.findOverlappingIter(text).map(({ pattern }) => pattern),
+            ),
+          ]);
           expect(matcher.isMatch(text)).toBe(expected.all.length > 0);
           expect(matcher.replaceAll(text, replacements)).toBe(replaced);
           for (const match of matcher.findOverlappingIter(text)) {
