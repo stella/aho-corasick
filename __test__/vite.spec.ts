@@ -39,7 +39,7 @@ describe("stllAhoCorasickWasmVite", () => {
     const resolved = await resolveConfig(
       {
         configFile: false,
-        envFile: false,
+        envDir: false,
         plugins: [plugin],
         optimizeDeps: { exclude: ["existing-package"] },
       },
