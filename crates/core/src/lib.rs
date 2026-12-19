@@ -688,9 +688,7 @@ impl AhoCorasick {
   /// Unique pattern indices in first overlapping occurrence order.
   pub fn which_match(&self, haystack: &str) -> Result<Vec<u32>> {
     let prep = self.search.prepare(haystack);
-    let count = usize_from_u32(self.pattern_count)
-      .ok_or(Error::PatternCountDoesNotFit)?;
-    self.search.matching_indices(&prep, count, |start, end| {
+    self.search.matching_indices(&prep, |start, end| {
       !self.whole_words
         || is_whole_word(haystack, start, end, self.boundary_mode)
     })
@@ -1218,6 +1216,18 @@ mod tests {
       )
       .empty_pattern_index(),
       None
+    );
+  }
+
+  #[test]
+  fn prepared_membership_reports_each_index_once_across_word_boundaries() {
+    let patterns = strings(&["a", "b", "a", "ab", "b"]);
+    let options = Options::builder().whole_words(true).build();
+    let bytes = AhoCorasick::prepare(patterns, options).unwrap();
+    let matcher = AhoCorasick::from_prepared(&bytes).unwrap();
+    assert_eq!(
+      matcher.which_match("ab a ab b a b").unwrap(),
+      vec![3, 0, 2, 1, 4]
     );
   }
 
