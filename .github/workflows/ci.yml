@@ -78,7 +78,7 @@ jobs:
               - '*.wasi.cjs'
               - '*.wasi-browser.js'
               - 'wasi-worker*.mjs'
-              - 'tsdown.config.ts'
+              - 'build-library.ts'
               - 'scripts/**'
               - 'wasm/**'
               - 'npm/**'
@@ -148,7 +148,7 @@ jobs:
             package.json
             wasm/package.json
             index.cjs
-            tsdown.config.ts
+            build-library.ts
           generated-paths: |
             CHANGELOG.md
             VERSION

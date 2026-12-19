@@ -46,8 +46,8 @@
     "build:wasm": "node scripts/build-wasm.mjs",
     "artifacts": "napi artifacts",
     "universal": "napi universal",
-    "build:js": "node scripts/ensure-wasm-artifact.mjs && tsdown && node scripts/fix-napi-loader.mjs && node scripts/check-wasm-compat.mjs && node scripts/pack-single-thread.mjs",
-    "prepublishOnly": "napi prepublish -t npm && tsdown && node scripts/fix-napi-loader.mjs",
+    "build:js": "node scripts/ensure-wasm-artifact.mjs && bun build-library.ts && node scripts/fix-napi-loader.mjs && node scripts/check-wasm-compat.mjs && node scripts/pack-single-thread.mjs",
+    "prepublishOnly": "napi prepublish -t npm && bun build-library.ts && node scripts/fix-napi-loader.mjs",
     "test": "bun run check:release-artifacts && bun test __test__/index.spec.ts scripts/engine-ranges.test.mjs scripts/generated-loader-normalization.test.mjs scripts/version-sync.test.mjs scripts/release-workflow.test.mjs __test__/single-thread-import.spec.ts scripts/wasm-build-pipeline.test.mjs",
     "test:props": "bun test __test__/properties.spec.ts",
     "test:runtime:bun": "bun scripts/runtime-smoke.mjs && bun scripts/compiled-smoke.mjs",
@@ -102,7 +102,6 @@
     "oxlint": "1.93.0",
     "oxlint-tsgolint": "7.0.2006",
     "semver": "7.8.6",
-    "tsdown": "0.23.8",
     "vite": "8.4.1"
   },
   "napi": {
