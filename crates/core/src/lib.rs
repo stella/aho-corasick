@@ -676,20 +676,13 @@ impl AhoCorasick {
   }
 
   pub fn is_match(&self, haystack: &str) -> Result<bool> {
+    let prep = self.search.prepare(haystack);
     if !self.whole_words {
-      let prep = self.search.prepare(haystack);
       return Ok(self.search.is_match_str(&prep));
     }
-
-    let prep = self.search.prepare(haystack);
-    for m in self.search.overlapping_find_iter(&prep)? {
-      let os = prep.orig_pos(m.start());
-      let oe = prep.orig_pos(m.end());
-      if is_whole_word(haystack, os, oe, self.boundary_mode) {
-        return Ok(true);
-      }
-    }
-    Ok(false)
+    self.search.any_overlapping_span(&prep, |start, end| {
+      is_whole_word(haystack, start, end, self.boundary_mode)
+    })
   }
 
   pub fn find_iter_packed(&self, haystack: &str) -> Result<Vec<u32>> {
@@ -1215,6 +1208,37 @@ mod tests {
       .empty_pattern_index(),
       None
     );
+  }
+
+  #[test]
+  fn whole_word_probe_agrees_with_reported_spans() {
+    for match_kind in [MatchKind::LeftmostFirst, MatchKind::LeftmostLongest] {
+      for unicode_boundaries in [false, true] {
+        let options = Options {
+          match_kind,
+          case_insensitive: true,
+          whole_words: true,
+          unicode_boundaries,
+          ..Options::default()
+        };
+        let direct =
+          AhoCorasick::new(strings(&["i", "İ", "a", "ab", "é"]), options)
+            .unwrap();
+        let prepared =
+          AhoCorasick::from_prepared(&direct.to_prepared().unwrap()).unwrap();
+        for ac in [&direct, &prepared] {
+          for text in
+            ["", "abc", "ab ", "éabé", "abc İ", "İx İ", "😀É!", "xé y"]
+          {
+            assert_eq!(
+              ac.is_match(text).unwrap(),
+              !ac.find_overlapping_iter_packed(text).unwrap().is_empty(),
+              "whole-word probe for {text:?} with {options:?}"
+            );
+          }
+        }
+      }
+    }
   }
 
   #[test]
