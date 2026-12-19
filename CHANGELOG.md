@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.0
+
+### Minor Changes
+
+- [#309](https://github.com/stella/aho-corasick/pull/309) [`882386f`](https://github.com/stella/aho-corasick/commit/882386f5ccd8646d2aef32d52f52f399cb908b08) Thanks [@jan-kubica](https://github.com/jan-kubica)! - Add whichMatch to report unique matching indices in first overlapping occurrence order without collecting every span. Includes repeated patterns, case folding and whole-word boundaries.
+
+### Patch Changes
+
+- [#311](https://github.com/stella/aho-corasick/pull/311) [`9cc37f1`](https://github.com/stella/aho-corasick/commit/9cc37f19225f11b6bcaf2d639807fdf038efdcbe) Thanks [@jan-kubica](https://github.com/jan-kubica)! - Preserve first-occurrence membership order when combining prepared patterns and repeat indices.
+
 ## 2.0.4
 
 ### Patch Changes
