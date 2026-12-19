@@ -2,7 +2,7 @@
 # stll-rust-policy-owned-v1: [["lints","workspace"]]
 [package]
 name = "stella-aho-corasick-wasm-single-thread"
-version = "2.0.3"
+version = "2.0.4"
 edition = "2024"
 description = "Single-thread WebAssembly bridge for the Aho-Corasick core"
 license = "Apache-2.0"
@@ -16,7 +16,7 @@ categories = ["text-processing", "wasm"]
 crate-type = ["cdylib"]
 
 [dependencies.stella-aho-corasick-core]
-version = "2.0.3"
+version = "2.0.4"
 path = "../core"
 
 [lints]
