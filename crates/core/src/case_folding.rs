@@ -290,6 +290,7 @@ impl RawMatch {
 
 pub(crate) struct CaseFoldingAC {
   raw: Option<RawAhoCorasick<u32>>,
+  built_pattern_count: Option<usize>,
   match_kind: RawMatchKind,
   overlap: OverlapAutomaton,
   case_insensitive: bool,
@@ -320,6 +321,7 @@ impl CaseFoldingAC {
     case_insensitive: bool,
     _dfa: bool,
   ) -> Result<Self, Error> {
+    let built_pattern_count = Some(patterns.len());
     let EffectivePatterns {
       values: pattern_values,
       duplicates,
@@ -337,6 +339,7 @@ impl CaseFoldingAC {
 
     Ok(Self {
       raw,
+      built_pattern_count,
       match_kind,
       overlap,
       case_insensitive,
@@ -367,6 +370,8 @@ impl CaseFoldingAC {
 
     Ok(Self {
       raw,
+      // A prepared header is metadata, not proof of traversal completeness.
+      built_pattern_count: None,
       match_kind,
       overlap,
       case_insensitive,
@@ -498,31 +503,33 @@ impl CaseFoldingAC {
   pub(crate) fn matching_indices(
     &self,
     prep: &PreparedSearch<'_>,
-    count: usize,
     accepts: impl Fn(usize, usize) -> bool,
   ) -> Result<Vec<u32>, Error> {
     // Keep small sets in one word. Sparse higher indices require storage
     // proportional to hits, never to a count from a prepared header.
     let mut low = 0u64;
     let mut high = HashSet::new();
+    let mut insert = |pattern: u32| {
+      let Some(bit) = 1u64.checked_shl(pattern) else {
+        return high.insert(pattern);
+      };
+      let fresh = low & bit == 0;
+      low |= bit;
+      fresh
+    };
     let mut indices = Vec::new();
-    // Only the first accepted occurrence contributes a pattern and all
-    // of its folded duplicates. Never expand repeats for later occurrences.
     self.any_overlapping_span(prep, |pattern, start, end| {
-      if !accepts(start, end) {
-        return false;
-      }
-      if let Some(bit) = 1u64.checked_shl(pattern) {
-        if low & bit != 0 {
-          return false;
-        }
-        low |= bit;
-      } else if !high.insert(pattern) {
+      if !accepts(start, end) || !insert(pattern) {
         return false;
       }
       indices.push(pattern);
-      indices.extend(self.duplicates.repeats_of(pattern));
-      indices.len() == count
+      indices.extend(
+        self
+          .duplicates
+          .repeats_of(pattern)
+          .filter(|&repeat| insert(repeat)),
+      );
+      self.built_pattern_count == Some(indices.len())
     })?;
     Ok(indices)
   }
