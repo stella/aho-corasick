@@ -20,7 +20,6 @@ import {
 
 import config from "../oxlint.config";
 
-// This test spawns a full tsrs declaration emit.
 const DECLARATION_TEST_TIMEOUT_MS = 60_000;
 const DECLARATION_EMIT_TIMEOUT_MS = 55_000;
 
@@ -30,27 +29,16 @@ test(
     const root = new URL("../", import.meta.url);
     const fixture = mkdtempSync(join(tmpdir(), "aho-config-declaration-"));
     try {
-      const project = join(fixture, "tsconfig.json");
-      writeFileSync(
-        project,
-        JSON.stringify({
-          extends: fileURLToPath(new URL("tsconfig.json", root)),
-          compilerOptions: {
-            declaration: true,
-            emitDeclarationOnly: true,
-            noEmit: false,
-            rootDir: fileURLToPath(root),
-            outDir: join(fixture, "types"),
-          },
-          include: [fileURLToPath(new URL("oxlint.config.ts", root))],
-        }),
-      );
       const result = spawnSync(
-        "node",
+        process.execPath,
         [
-          fileURLToPath(new URL("node_modules/tsrs/bin/tsrs", root)),
-          "--project",
-          project,
+          "build",
+          "oxlint.config.ts",
+          "--target=bun",
+          "--packages=external",
+          "--dts",
+          "--outdir",
+          fixture,
         ],
         {
           cwd: root,
@@ -60,10 +48,10 @@ test(
       );
       expect(
         result.status,
-        `tsrs exited with signal ${result.signal ?? "none"}\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`,
+        `bun build exited with signal ${result.signal ?? "none"}\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`,
       ).toBe(0);
       const declaration = readFileSync(
-        join(fixture, "types/oxlint.config.d.ts"),
+        join(fixture, "oxlint.config.d.ts"),
         "utf8",
       );
       expect(declaration).toContain('from "oxlint"');
