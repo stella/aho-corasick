@@ -114,6 +114,12 @@ function readBunLockVersion(bunLock, packageName) {
   return null;
 }
 
+/** @param {unknown} version */
+function displayVersion(version) {
+  if (version === undefined) return "<missing>";
+  return typeof version === "string" ? version : JSON.stringify(version);
+}
+
 /** @param {unknown} value
  * @param {ReadonlySet<string>} expectedPurls
  * @param {string} expectedVersion
@@ -140,10 +146,9 @@ function collectSbomVersionDrift(
     expectedPurls.has(value["purl"]) &&
     value["version"] !== expectedVersion
   ) {
-    const version = value["version"] ?? "<missing>";
-    const displayedVersion =
-      typeof version === "string" ? version : JSON.stringify(version);
-    results.push(`${value["purl"]}: version=${displayedVersion}`);
+    results.push(
+      `${value["purl"]}: version=${displayVersion(value["version"])}`,
+    );
   }
 
   for (const child of Object.values(value)) {
@@ -339,7 +344,7 @@ function mismatches(expectedVersion) {
     for (const [field, table] of versions) {
       const version = table["version"];
       if (version !== expectedVersion) {
-        results.push(`${filePath}: ${field}=${version ?? "<missing>"}`);
+        results.push(`${filePath}: ${field}=${displayVersion(version)}`);
       }
     }
     if (filePath === meta.cargoTomlPath && publish !== false) {
