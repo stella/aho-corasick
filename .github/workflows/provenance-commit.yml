@@ -21,7 +21,7 @@ jobs:
       actions: read
       contents: read
       pull-requests: read
-    uses: stella/.github/.github/workflows/provenance-commit.yml@7d719a3632282d73b7b66d7e684abd3328879f87
+    uses: stella/.github/.github/workflows/provenance-commit.yml@42219c64320be8892db2d5d9a2426eb720ed855c
     secrets:
       app_id: ${{ secrets.CHANGELOG_APP_ID }}
       app_private_key: ${{ secrets.CHANGELOG_APP_PRIVATE_KEY }}
