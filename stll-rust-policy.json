@@ -1,11 +1,1 @@
-{
-  "kind": "workspace",
-  "exceptions": [
-    {
-      "file": "Cargo.toml",
-      "path": ["profile", "release", "panic"],
-      "value": "unwind",
-      "reason": "Keep panic unwinding available to native bindings in release builds."
-    }
-  ]
-}
+{ "kind": "workspace" }
