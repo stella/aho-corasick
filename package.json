@@ -95,7 +95,7 @@
     "@types/node": "^26.6.6",
     "acorn": "8.19.0",
     "ahocorasick": "1.0.2",
-    "bun-types": "1.4.4",
+    "bun-types": "1.5.0",
     "emnapi": "2.0.0-beta.3",
     "fast-check": "^4.10.2",
     "modern-ahocorasick": "3.3.0",
@@ -121,5 +121,5 @@
     "bun": ">=1.4.1",
     "node": "^20.19.0 || ^22.13.0 || >=23.5.0"
   },
-  "packageManager": "bun@1.4.4"
+  "packageManager": "bun@1.5.0"
 }
