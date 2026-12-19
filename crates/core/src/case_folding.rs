@@ -474,6 +474,24 @@ impl CaseFoldingAC {
     is_match_raw(self.raw.as_ref(), self.match_kind, prep.search_bytes())
   }
 
+  // Repeated patterns add indexes to the same span. A boundary predicate
+  // only needs to see each span once, and can stop at its first hit.
+  pub(crate) fn any_overlapping_span(
+    &self,
+    prep: &PreparedSearch<'_>,
+    accepts: impl Fn(usize, usize) -> bool,
+  ) -> Result<bool, Error> {
+    let Some(automaton) = self.overlapping_ac()? else {
+      return Ok(false);
+    };
+    let text = prep.search_text();
+    Ok(automaton.find_overlapping_iter(text.as_bytes()).any(|m| {
+      text.is_char_boundary(m.start())
+        && text.is_char_boundary(m.end())
+        && accepts(prep.orig_pos(m.start()), prep.orig_pos(m.end()))
+    }))
+  }
+
   pub(crate) fn overlapping_find_iter(
     &self,
     prep: &PreparedSearch<'_>,
