@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { library } from "@stll/oxlint-config";
+import { bunRules, bunTestRules, library } from "@stll/oxlint-config";
 import {
   portableSafetyPluginSpecifiers,
   portableSafetyRules,
@@ -54,7 +54,7 @@ test(
         join(fixture, "oxlint.config.d.ts"),
         "utf8",
       );
-      expect(declaration).toContain('from "oxlint"');
+      expect(declaration).toContain('from "@stll/oxlint-config"');
       expect(declaration).not.toContain(".bun/");
     } finally {
       rmSync(fixture, { recursive: true, force: true });
@@ -68,13 +68,21 @@ test("the shared portable safety pack stays active in every preset scope", () =>
     expect.arrayContaining(portableSafetyPluginSpecifiers),
   );
   for (const [rule, severity] of Object.entries(portableSafetyRules)) {
-    expect(config.rules?.[rule]).toBe(severity);
-    for (const override of config.overrides ?? []) {
-      expect(override.rules?.[rule] ?? config.rules?.[rule]).toBe(severity);
+    expect(config.rules[rule]).toBe(severity);
+    for (const override of config.overrides) {
+      expect(override.rules?.[rule] ?? config.rules[rule]).toBe(severity);
     }
   }
   expect(config.overrides).toEqual(
-    library({ rules: { ...portableSafetyRules } }).overrides,
+    library({
+      rules: { ...bunRules, ...portableSafetyRules },
+      overrides: [
+        {
+          files: ["**/*.{test,spec}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+          rules: bunTestRules,
+        },
+      ],
+    }).overrides,
   );
 });
 

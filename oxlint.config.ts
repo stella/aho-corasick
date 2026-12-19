@@ -1,12 +1,15 @@
-import type { OxlintConfig } from "oxlint";
-
-import { library } from "@stll/oxlint-config";
+import {
+  bunRules,
+  bunTestRules,
+  library,
+  type LintConfig,
+} from "@stll/oxlint-config";
 import {
   portableSafetyPluginSpecifiers,
   portableSafetyRules,
 } from "@stll/oxlint-plugin";
 
-const config: OxlintConfig = library({
+const config: LintConfig = library({
   // NAPI CLI outputs; scripts/build-native.mjs and fix-napi-loader.mjs own these artifacts.
   ignorePatterns: [
     "*.node",
@@ -20,7 +23,13 @@ const config: OxlintConfig = library({
     "wasi-worker-browser.mjs",
   ],
   jsPlugins: [...portableSafetyPluginSpecifiers],
-  rules: { ...portableSafetyRules },
+  rules: { ...bunRules, ...portableSafetyRules },
+  overrides: [
+    {
+      files: ["**/*.{test,spec}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+      rules: bunTestRules,
+    },
+  ],
 });
 
 export default config;

@@ -23,7 +23,7 @@ test("import defers initialization and artifact has no imports or shared memory"
   const module = new WebAssembly.Module(bytes);
   expect(WebAssembly.Module.imports(module)).toEqual([]);
   const instance = new WebAssembly.Instance(module);
-  const memory = instance.exports.memory;
+  const memory = instance.exports["memory"];
   expect(memory).toBeInstanceOf(WebAssembly.Memory);
   if (!(memory instanceof WebAssembly.Memory))
     throw new Error("Missing WASM memory");
@@ -121,16 +121,12 @@ test("a URL from another realm is passed to fetch", async () => {
   if (!isURL(foreign)) throw new Error("Invalid URL fixture");
   expect(foreign instanceof URL).toBe(false);
   expect(foreign.href).toBe("https://extension.invalid/realm.wasm");
-  const requests: unknown[] = [];
-  const fetcher = spyOn(globalThis, "fetch").mockImplementation(
-    async (source) => {
-      requests.push(source);
-      return new Response(bytes);
-    },
+  const fetcher = spyOn(globalThis, "fetch").mockResolvedValue(
+    new Response(bytes),
   );
   try {
     await init(foreign);
-    expect(requests).toEqual([foreign]);
+    expect(fetcher.mock.calls.map(([source]) => source)).toEqual([foreign]);
     expect(new AhoCorasick(["url"]).isMatch("url")).toBe(true);
   } finally {
     fetcher.mockRestore();
@@ -144,16 +140,12 @@ test("a Request from another realm is passed to fetch", async () => {
   if (!isRequest(foreign)) throw new Error("Invalid Request fixture");
   expect(foreign instanceof Request).toBe(false);
   expect(foreign.url).toBe("https://extension.invalid/request.wasm");
-  const requests: unknown[] = [];
-  const fetcher = spyOn(globalThis, "fetch").mockImplementation(
-    async (source) => {
-      requests.push(source);
-      return new Response(bytes);
-    },
+  const fetcher = spyOn(globalThis, "fetch").mockResolvedValue(
+    new Response(bytes),
   );
   try {
     await init(foreign);
-    expect(requests).toEqual([foreign]);
+    expect(fetcher.mock.calls.map(([source]) => source)).toEqual([foreign]);
     expect(new AhoCorasick(["request"]).isMatch("request")).toBe(true);
   } finally {
     fetcher.mockRestore();
@@ -165,9 +157,9 @@ test("a Response from another realm supplies bytes without fetching", async () =
   if (!isResponse(foreign)) throw new Error("Invalid Response fixture");
   expect(foreign instanceof Response).toBe(false);
   expect(foreign.ok).toBe(true);
-  const fetcher = spyOn(globalThis, "fetch").mockImplementation(async () => {
-    throw new Error("Unexpected fetch");
-  });
+  const fetcher = spyOn(globalThis, "fetch").mockRejectedValue(
+    new Error("Unexpected fetch"),
+  );
   try {
     await init(foreign);
     expect(foreign.bodyUsed).toBe(true);
@@ -341,24 +333,17 @@ test.skipIf(process.platform === "win32")(
 );
 
 test("explicit initialization accepts bytes or a caller URL and reports HTTP errors", async () => {
-  const originalFetch = globalThis.fetch;
-  const requested: string[] = [];
+  const fetcher = spyOn(globalThis, "fetch").mockResolvedValue(
+    new Response(bytes),
+  );
   try {
-    globalThis.fetch = (async (input) => {
-      if (typeof input === "string") requested.push(input);
-      else if (input instanceof URL) requested.push(input.href);
-      else requested.push(input.url);
-      return new Response(bytes);
-    }) as typeof fetch;
     await init(bytes);
-    expect(requested).toEqual([]);
-    await init(new URL("https://extension.invalid/engine.wasm"));
-    expect(requested).toEqual(["https://extension.invalid/engine.wasm"]);
+    expect(fetcher).not.toHaveBeenCalled();
+    const url = new URL("https://extension.invalid/engine.wasm");
+    await init(url);
+    expect(fetcher.mock.calls.map(([source]) => source)).toEqual([url]);
     expect(new AhoCorasick(["ok"]).isMatch("ok")).toBe(true);
-    globalThis.fetch = (async () =>
-      new Response("missing", {
-        status: 404,
-      })) as typeof fetch;
+    fetcher.mockResolvedValue(new Response("missing", { status: 404 }));
     await init("https://extension.invalid/missing.wasm").then(
       () => {
         throw new Error("Expected HTTP rejection");
@@ -372,7 +357,7 @@ test("explicit initialization accepts bytes or a caller URL and reports HTTP err
       new AhoCorasick(["still initialized"]).isMatch("still initialized"),
     ).toBe(true);
   } finally {
-    globalThis.fetch = originalFetch;
+    fetcher.mockRestore();
   }
 });
 

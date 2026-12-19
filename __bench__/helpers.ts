@@ -1,7 +1,6 @@
 import { AhoCorasick as MonYoneAC } from "@monyone/aho-corasick";
 import { Trie as TanishikingTrie } from "@tanishiking/aho-corasick";
 import BrunoAC from "ahocorasick";
-// @ts-expect-error — no type declarations
 import ModernAC from "modern-ahocorasick";
 
 import { AhoCorasick } from "../src/index";
