@@ -80,13 +80,13 @@ For security vulnerabilities, see
 
 Edit workspace members, dependencies and package metadata in Cargo manifests.
 Put policy exceptions and their reasons in `stll-rust-policy.json`. Generation
-replaces TOML comments, so record design notes here. Use a sibling checkout of
-`stella/tooling` at the commit pinned by `check-rust-policy` in the CI workflow.
+replaces TOML comments, so record design notes here.
 
 ```sh
-(cd ../tooling && bun install --frozen-lockfile)
-bun ../tooling/packages/oxlint-config/src/rust-policy-cli.ts
-bun ../tooling/packages/oxlint-config/src/rust-policy-cli.ts --check
+bunx --no-install stll-rust-policy                  # generate
+bunx --no-install stll-rust-policy --check --clippy # check drift, format, lint
 ```
 
 Commit the generated files together. CI checks for drift without rewriting them.
+Every tracked `Cargo.toml` must be covered; run `git add` on a new manifest
+before generating.

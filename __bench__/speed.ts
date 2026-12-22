@@ -69,6 +69,11 @@ const scenarios = [
     patterns: ["God"],
     haystack: bible,
   },
+  {
+    label: `bible.txt × 1 pattern without a match`,
+    patterns: ["zyzzyva"],
+    haystack: bible,
+  },
 ];
 
 for (const s of scenarios) {
