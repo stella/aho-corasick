@@ -91,7 +91,6 @@ fn resolve_options(options: Option<Options>) -> core::Options {
 }
 
 #[napi(js_name = "prepareAhoCorasick")]
-#[allow(clippy::needless_pass_by_value)]
 pub fn prepare_aho_corasick(
   patterns: Vec<String>,
   options: Option<Options>,
@@ -105,9 +104,8 @@ pub fn prepare_aho_corasick(
 }
 
 #[napi(js_name = "ahoCorasickFromPrepared")]
-#[allow(clippy::needless_pass_by_value)]
 pub fn aho_corasick_from_prepared(bytes: Buffer) -> Result<AhoCorasick> {
-  panic::catch_unwind(|| {
+  panic::catch_unwind(move || {
     core::AhoCorasick::from_prepared(bytes.as_ref())
       .map(|inner| AhoCorasick { inner })
       .map_err(|error| core_to_napi_error(&error))
@@ -121,7 +119,10 @@ pub struct AhoCorasick {
 }
 
 #[napi]
-#[allow(clippy::needless_pass_by_value)]
+#[expect(
+  clippy::needless_pass_by_value,
+  reason = "NAPI passes converted arguments by value"
+)]
 impl AhoCorasick {
   #[napi(constructor)]
   pub fn new(patterns: Vec<String>, options: Option<Options>) -> Result<Self> {
@@ -244,7 +245,10 @@ pub struct StreamMatcher {
 }
 
 #[napi]
-#[allow(clippy::needless_pass_by_value)]
+#[expect(
+  clippy::needless_pass_by_value,
+  reason = "NAPI passes converted arguments by value"
+)]
 impl StreamMatcher {
   #[napi(constructor)]
   pub fn new(patterns: Vec<String>, options: Option<Options>) -> Result<Self> {

@@ -60,17 +60,20 @@ jobs:
               - 'VERSION'
               - 'src/**'
               - 'crates/**'
+              - 'build.rs'
               - 'Cargo.toml'
               - 'Cargo.lock'
               - 'clippy.toml'
               - 'deny.toml'
               - 'hawk.toml'
               - 'rustfmt.toml'
+              - '.cargo/config.toml'
               - 'stll-rust-policy.json'
             build:
               - 'VERSION'
               - 'src/**'
               - 'crates/**'
+              - 'build.rs'
               - 'Cargo.toml'
               - 'Cargo.lock'
               - 'package.json'
@@ -187,8 +190,8 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun fmt --check
       - run: bun run check:toolchain
-      - name: Check generated Rust policy
-        uses: stella/tooling/.github/actions/check-rust-policy@847aa16e4eb1275cf6b0d1001bfe3f156abcfb3f
+      - name: Check Rust policy
+        run: bunx --no-install stll-rust-policy --check
       - run: bun run test:tooling
       - run: bun test scripts/shared-policy.test.ts scripts/ci-result.test.ts scripts/release-workflow.test.mjs
 

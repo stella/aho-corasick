@@ -91,7 +91,10 @@ pub enum MatchKind {
   LeftmostLongest,
 }
 
-#[allow(clippy::struct_excessive_bools)]
+#[expect(
+  clippy::struct_excessive_bools,
+  reason = "each public option is an independent switch"
+)]
 #[derive(bon::Builder, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Options {
   #[builder(default = MatchKind::LeftmostFirst)]
@@ -161,13 +164,6 @@ const fn packed_capacity(match_count: usize) -> usize {
 
 const fn double_capacity(item_count: usize) -> usize {
   item_count.saturating_mul(2)
-}
-
-fn byte_span(bytes: &[u8], start: usize, end: usize) -> &[u8] {
-  match bytes.get(start..end) {
-    Some(span) => span,
-    None => &[],
-  }
 }
 
 fn str_span(text: &str, start: usize, end: usize) -> Result<&str> {
@@ -398,25 +394,40 @@ fn is_whole_word(
   start_ok && end_ok
 }
 
-fn byte_span_utf16_len(bytes: &[u8]) -> u32 {
-  let Ok(text) = std::str::from_utf8(bytes) else {
-    return u32_from_usize(bytes.len());
-  };
+/// Converts ascending UTF-8 byte offsets of one text to UTF-16 offsets.
+struct Utf16Cursor<'a> {
+  text: &'a str,
+  byte: usize,
+  utf16: u32,
+}
 
-  let mut count = 0u32;
-  for ch in text.chars() {
-    count = count.saturating_add(char_utf16_len(ch));
+impl<'a> Utf16Cursor<'a> {
+  const fn new(text: &'a str) -> Self {
+    Self {
+      text,
+      byte: 0,
+      utf16: 0,
+    }
   }
-  count
+
+  /// Fails when the offset precedes the previous one or is not a character
+  /// boundary of the text, which only an altered prepared automaton reports.
+  fn advance_to(&mut self, byte: usize) -> Result<u32> {
+    for ch in str_span(self.text, self.byte, byte)?.chars() {
+      self.utf16 = self.utf16.saturating_add(char_utf16_len(ch));
+    }
+    self.byte = byte;
+    Ok(self.utf16)
+  }
 }
 
 fn pack_leftmost_longest_whole_word_matches(
   haystack: &str,
   candidates: Vec<ByteMatchCandidate>,
-) -> Vec<u32> {
+) -> Result<Vec<u32>> {
   let selected = select_leftmost_longest_whole_word_matches(candidates);
   if selected.is_empty() {
-    return Vec::new();
+    return Ok(Vec::new());
   }
 
   let mut packed = Vec::with_capacity(packed_capacity(selected.len()));
@@ -426,28 +437,16 @@ fn pack_leftmost_longest_whole_word_matches(
       packed.push(u32_from_usize(m.start));
       packed.push(u32_from_usize(m.end));
     }
-    return packed;
+    return Ok(packed);
   }
 
-  let bytes = haystack.as_bytes();
-  let mut last_byte = 0usize;
-  let mut last_utf16 = 0u32;
+  let mut cursor = Utf16Cursor::new(haystack);
   for m in selected {
-    last_utf16 = last_utf16.saturating_add(byte_span_utf16_len(byte_span(
-      bytes, last_byte, m.start,
-    )));
-    let start = last_utf16;
-    last_byte = m.start;
-    last_utf16 = last_utf16
-      .saturating_add(byte_span_utf16_len(byte_span(bytes, last_byte, m.end)));
-    let end = last_utf16;
-    last_byte = m.end;
     packed.push(m.pattern);
-    packed.push(start);
-    packed.push(end);
+    packed.push(cursor.advance_to(m.start)?);
+    packed.push(cursor.advance_to(m.end)?);
   }
-
-  packed
+  Ok(packed)
 }
 
 fn select_leftmost_longest_whole_word_matches(
@@ -696,7 +695,7 @@ impl AhoCorasick {
 
   pub fn find_iter_packed(&self, haystack: &str) -> Result<Vec<u32>> {
     if !self.whole_words {
-      return Ok(self.find_iter_simple(haystack));
+      return self.find_iter_simple(haystack);
     }
 
     let prep = self.search.prepare(haystack);
@@ -713,9 +712,7 @@ impl AhoCorasick {
       }
     }
 
-    Ok(pack_leftmost_longest_whole_word_matches(
-      haystack, candidates,
-    ))
+    pack_leftmost_longest_whole_word_matches(haystack, candidates)
   }
 
   /// Like [`find_iter_packed`](Self::find_iter_packed) but emits UTF-8 byte
@@ -761,45 +758,29 @@ impl AhoCorasick {
     Ok(packed)
   }
 
-  fn find_iter_simple(&self, haystack: &str) -> Vec<u32> {
+  fn find_iter_simple(&self, haystack: &str) -> Result<Vec<u32>> {
     let prep = self.search.prepare(haystack);
 
     if haystack.is_ascii() {
       let mut packed = Vec::new();
       for m in self.search.find_iter(&prep) {
-        let os = prep.orig_pos(m.start());
-        let oe = prep.orig_pos(m.end());
+        let start = prep.orig_pos(m.start());
+        let end = prep.orig_pos(m.end());
         packed.push(m.pattern().as_u32());
-        packed.push(u32_from_usize(os));
-        packed.push(u32_from_usize(oe));
+        packed.push(u32_from_usize(start));
+        packed.push(u32_from_usize(end));
       }
-      return packed;
+      return Ok(packed);
     }
 
-    let bytes = haystack.as_bytes();
     let mut packed = Vec::new();
-    let mut last_byte = 0usize;
-    let mut last_utf16 = 0u32;
-
+    let mut cursor = Utf16Cursor::new(haystack);
     for m in self.search.find_iter(&prep) {
-      let os = prep.orig_pos(m.start());
-      let oe = prep.orig_pos(m.end());
-
-      last_utf16 = last_utf16
-        .saturating_add(byte_span_utf16_len(byte_span(bytes, last_byte, os)));
-      let start = last_utf16;
-      last_byte = os;
-
-      last_utf16 = last_utf16
-        .saturating_add(byte_span_utf16_len(byte_span(bytes, last_byte, oe)));
-      let end = last_utf16;
-      last_byte = oe;
-
       packed.push(m.pattern().as_u32());
-      packed.push(start);
-      packed.push(end);
+      packed.push(cursor.advance_to(prep.orig_pos(m.start()))?);
+      packed.push(cursor.advance_to(prep.orig_pos(m.end()))?);
     }
-    packed
+    Ok(packed)
   }
 
   pub fn find_overlapping_iter_packed(
@@ -1103,7 +1084,9 @@ impl StreamMatcher {
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::missing_assert_message)]
 mod tests {
-  use super::{AhoCorasick, Error, MatchKind, Options, StreamMatcher};
+  use super::{
+    AhoCorasick, Error, MatchKind, Options, StreamMatcher, Utf16Cursor,
+  };
 
   #[test]
   fn options_builder_preserves_defaults_and_overrides() {
@@ -1140,6 +1123,52 @@ mod tests {
       ac.find_overlapping_iter_packed_bytes("äb").unwrap(),
       vec![0, 2, 3]
     );
+  }
+
+  #[test]
+  fn utf16_cursor_accepts_only_ascending_character_boundaries() {
+    let text = "aé🦊";
+    let mut cursor = Utf16Cursor::new(text);
+    for (byte, utf16) in [(0, 0), (1, 1), (3, 2), (3, 2), (7, 4)] {
+      assert_eq!(cursor.advance_to(byte), Ok(utf16));
+    }
+    for (first, second) in [(0, 2), (0, 8), (3, 1), (7, 3), (0, usize::MAX)] {
+      let mut rejecting = Utf16Cursor::new(text);
+      assert!(rejecting.advance_to(first).is_ok());
+      assert_eq!(rejecting.advance_to(second), Err(Error::InvalidUtf8Span));
+    }
+    assert_eq!(Utf16Cursor::new("").advance_to(0), Ok(0));
+  }
+
+  #[test]
+  fn utf16_offsets_agree_with_a_scan_at_the_edges_of_the_text() {
+    let long = "é🦊 ".repeat(50_000);
+    let ending = format!("{long}日");
+    for whole_words in [false, true] {
+      let options = Options::builder().whole_words(whole_words).build();
+      for match_kind in [MatchKind::LeftmostFirst, MatchKind::LeftmostLongest] {
+        let options = Options {
+          match_kind,
+          ..options
+        };
+        let ac = AhoCorasick::new(strings(&["日"]), options).unwrap();
+        for text in ["", "日", "é 日", "日 日", "🦊 é 日 ", &long, &ending]
+        {
+          let mut expected = Vec::new();
+          for (offset, found) in text.match_indices('日') {
+            let (before, _) = text.split_at(offset);
+            let start = before.encode_utf16().count();
+            let end = start.checked_add(found.encode_utf16().count()).unwrap();
+            expected.extend([
+              0,
+              u32::try_from(start).unwrap(),
+              u32::try_from(end).unwrap(),
+            ]);
+          }
+          assert_eq!(ac.find_iter_packed(text).unwrap(), expected);
+        }
+      }
+    }
   }
 
   #[test]

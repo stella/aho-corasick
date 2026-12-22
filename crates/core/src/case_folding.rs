@@ -1,4 +1,7 @@
-#![allow(clippy::redundant_pub_crate)]
+#![expect(
+  clippy::redundant_pub_crate,
+  reason = "rustc's unreachable_pub requires pub(crate) in a private module"
+)]
 
 use std::{
   collections::{HashMap, HashSet},
