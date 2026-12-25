@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.1
+
+### Patch Changes
+
+- [#316](https://github.com/stella/aho-corasick/pull/316) [`f6ab4ba`](https://github.com/stella/aho-corasick/commit/f6ab4bab93f6dee863e417b3f63f859efb069533) Thanks [@jan-kubica](https://github.com/jan-kubica)! - Expose typed bundles to Bun AOT consumers for the native search and Vite plugin entries.
+
+- [#313](https://github.com/stella/aho-corasick/pull/313) [`7f0c355`](https://github.com/stella/aho-corasick/commit/7f0c35592b6a3f62e197aaf302b2abecd51518da) Thanks [@jan-kubica](https://github.com/jan-kubica)! - Convert match offsets to UTF-16 from checked text spans.
+
 ## 2.1.0
 
 ### Minor Changes
