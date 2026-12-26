@@ -10,7 +10,7 @@
  * NOT run in CI (too slow for the default matrix).
  */
 import { describe, expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import { AhoCorasick, StreamMatcher } from "../src/index";
 
@@ -31,8 +31,8 @@ const haystack = fc.string({
 // ─── Property 1: text field correctness ───────
 
 describe("property: text field", () => {
-  test("slice(start, end) === text for every match", () => {
-    fc.assert(
+  test("slice(start, end) === text for every match", async () => {
+    await fc.assert(
       fc.property(patterns, haystack, (pats, hay) => {
         const ac = new AhoCorasick(pats);
         const matches = ac.findIter(hay);
@@ -44,8 +44,8 @@ describe("property: text field", () => {
     );
   });
 
-  test("text field matches a pattern (case-sensitive)", () => {
-    fc.assert(
+  test("text field matches a pattern (case-sensitive)", async () => {
+    await fc.assert(
       fc.property(patterns, haystack, (pats, hay) => {
         const ac = new AhoCorasick(pats);
         const matches = ac.findIter(hay);
@@ -58,8 +58,8 @@ describe("property: text field", () => {
     );
   });
 
-  test("text field matches a pattern (case-insensitive)", () => {
-    fc.assert(
+  test("text field matches a pattern (case-insensitive)", async () => {
+    await fc.assert(
       fc.property(patterns, haystack, (pats, hay) => {
         const ac = new AhoCorasick(pats, {
           caseInsensitive: true,
@@ -78,8 +78,8 @@ describe("property: text field", () => {
 // ─── Property 2: non-overlapping ──────────────
 
 describe("property: non-overlapping", () => {
-  test("no two matches overlap in findIter", () => {
-    fc.assert(
+  test("no two matches overlap in findIter", async () => {
+    await fc.assert(
       fc.property(patterns, haystack, (pats, hay) => {
         const ac = new AhoCorasick(pats);
         const matches = ac.findIter(hay);
@@ -95,8 +95,8 @@ describe("property: non-overlapping", () => {
 // ─── Property 3: monotonic offsets ────────────
 
 describe("property: monotonic offsets", () => {
-  test("matches are in ascending start order", () => {
-    fc.assert(
+  test("matches are in ascending start order", async () => {
+    await fc.assert(
       fc.property(patterns, haystack, (pats, hay) => {
         const ac = new AhoCorasick(pats);
         const matches = ac.findIter(hay);
@@ -108,8 +108,8 @@ describe("property: monotonic offsets", () => {
     );
   });
 
-  test("start < end for every match", () => {
-    fc.assert(
+  test("start < end for every match", async () => {
+    await fc.assert(
       fc.property(patterns, haystack, (pats, hay) => {
         const ac = new AhoCorasick(pats);
         const matches = ac.findIter(hay);
@@ -127,8 +127,8 @@ describe("property: monotonic offsets", () => {
 const isWordChar = (ch: string) => /\p{L}|\p{N}/u.test(ch);
 
 describe("property: wholeWords boundaries", () => {
-  test("every wholeWords match is at word boundaries", () => {
-    fc.assert(
+  test("every wholeWords match is at word boundaries", async () => {
+    await fc.assert(
       fc.property(patterns, haystack, (pats, hay) => {
         const ac = new AhoCorasick(pats, {
           wholeWords: true,
@@ -165,8 +165,8 @@ describe("property: wholeWords boundaries", () => {
 // ─── Property 5: subset relationship ──────────
 
 describe("property: findIter ⊆ findOverlappingIter", () => {
-  test("every findIter match exists in overlapping results", () => {
-    fc.assert(
+  test("every findIter match exists in overlapping results", async () => {
+    await fc.assert(
       fc.property(patterns, haystack, (pats, hay) => {
         const ac = new AhoCorasick(pats);
         const nonOverlap = ac.findIter(hay);
@@ -245,8 +245,8 @@ function oracleWholeWords(ac: InstanceType<typeof AhoCorasick>, hay: string) {
 }
 
 describe("property: oracle vs findIter", () => {
-  test("findIter + wholeWords matches oracle", () => {
-    fc.assert(
+  test("findIter + wholeWords matches oracle", async () => {
+    await fc.assert(
       fc.property(patterns, haystack, (pats, hay) => {
         const ac = new AhoCorasick(pats, {
           wholeWords: true,
@@ -268,8 +268,8 @@ describe("property: oracle vs findIter", () => {
     );
   });
 
-  test("isMatch + wholeWords agrees with findIter", () => {
-    fc.assert(
+  test("isMatch + wholeWords agrees with findIter", async () => {
+    await fc.assert(
       fc.property(patterns, haystack, (pats, hay) => {
         const ac = new AhoCorasick(pats, {
           wholeWords: true,
@@ -280,8 +280,8 @@ describe("property: oracle vs findIter", () => {
     );
   });
 
-  test("replaceAll + wholeWords consistent with findIter", () => {
-    fc.assert(
+  test("replaceAll + wholeWords consistent with findIter", async () => {
+    await fc.assert(
       fc.property(patterns, haystack, (pats, hay) => {
         const ac = new AhoCorasick(pats, {
           wholeWords: true,
@@ -313,8 +313,8 @@ describe("property: oracle vs findIter", () => {
 // "P shadows Pavel" bug WITHOUT knowing about it.
 
 describe("property: wholeWords finds isolated patterns", () => {
-  test("pattern surrounded by spaces is always found", () => {
-    fc.assert(
+  test("pattern surrounded by spaces is always found", async () => {
+    await fc.assert(
       fc.property(
         // Generate 2-50 patterns, some may share
         // prefixes or contain spaces (which stress
@@ -358,8 +358,8 @@ describe("property: wholeWords finds isolated patterns", () => {
 // ─── Property 8: findIter oracle (no wholeWords)
 
 describe("property: findIter oracle (no wholeWords)", () => {
-  test("findIter matches overlapping → greedy select", () => {
-    fc.assert(
+  test("findIter matches overlapping → greedy select", async () => {
+    await fc.assert(
       fc.property(patterns, haystack, (pats, hay) => {
         const ac = new AhoCorasick(pats);
         const real = ac.findIter(hay);
@@ -393,8 +393,8 @@ describe("property: findIter oracle (no wholeWords)", () => {
 // ─── Property 9: replaceAll oracle (no wholeWords)
 
 describe("property: replaceAll oracle (no wholeWords)", () => {
-  test("replaceAll matches findIter-based reconstruction", () => {
-    fc.assert(
+  test("replaceAll matches findIter-based reconstruction", async () => {
+    await fc.assert(
       fc.property(patterns, haystack, (pats, hay) => {
         const ac = new AhoCorasick(pats);
         const repls = pats.map((_, i) => `[${i}]`);
@@ -421,8 +421,8 @@ describe("property: replaceAll oracle (no wholeWords)", () => {
 // ─── Property 10: StreamMatcher oracle ────────
 
 describe("property: StreamMatcher oracle", () => {
-  test("chunked search finds same matches as findIter on full string", () => {
-    fc.assert(
+  test("chunked search finds same matches as findIter on full string", async () => {
+    await fc.assert(
       fc.property(
         patterns,
         // Generate ASCII haystack so byte offsets
