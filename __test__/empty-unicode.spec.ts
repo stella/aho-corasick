@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { createRequire } from "node:module";
 
 import type { Match, NativeBinding, Options } from "../src/core";
@@ -57,8 +57,8 @@ const reference = (patterns: string[], text: string, longest: boolean) => {
   return { all, selected };
 };
 
-test("nonempty patterns match a Unicode scalar reference", () => {
-  fc.assert(
+test("nonempty patterns match a Unicode scalar reference", async () => {
+  await fc.assert(
     fc.property(
       unicode,
       fc.array(
